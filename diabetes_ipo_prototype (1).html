@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GlucoGuide — Diabetes Check-in Prototype</title>
+<style>
+:root {
+  --ink: #263238;
+  --muted: #667579;
+  --bg: #f7f9f8;
+  --card: #ffffff;
+  --line: #d9e1de;
+  --teal: #397d73;
+  --teal2: #e8f2ef;
+  --mint: #edf5f2;
+  --blue: #edf3f8;
+  --amber: #fff5df;
+  --amberInk: #795400;
+  --red: #fff0ed;
+  --redInk: #9a3028;
+  --green: #eaf5ed;
+  --greenInk: #28643e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Arial, Helvetica, sans-serif; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.app { min-height: 100vh; display: grid; grid-template-columns: 205px minmax(0, 1fr); }
+aside { background: #eaf2ef; color: var(--ink); padding: 20px 14px; display: flex; flex-direction: column; gap: 22px; border-right: 1px solid var(--line); }
+.brand { display: flex; gap: 9px; align-items: center; padding: 0 7px; }
+.brand-mark { width: 32px; height: 32px; border-radius: 6px; background: var(--teal); display: grid; place-items: center; color: white; font-weight: 700; font-size: 18px; }
+.brand strong { font-size: 16px; }
+.brand small { display: block; color: var(--muted); font-size: 11px; }
+.nav-label { padding: 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-size: 10px; font-weight: 700; }
+.nav { display: grid; gap: 5px; margin-top: 7px; }
+.nav button { border: 1px solid transparent; background: transparent; color: #40504e; text-align: left; padding: 9px 10px; border-radius: 5px; display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.nav button .ico { width: 18px; text-align: center; }
+.nav button.active, .nav button:hover { background: white; border-color: var(--line); color: var(--teal); }
+.side-note { margin-top: auto; padding: 11px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 12px; background: #f7faf8; }
+.side-note strong { display: block; color: var(--ink); margin-bottom: 4px; }
+main { min-width: 0; width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 36px) 36px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+.eyebrow { color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+.topbar h1 { font-size: 25px; margin: 2px 0 0; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.pill { border: 1px solid var(--line); background: white; border-radius: 4px; padding: 6px 10px; color: var(--muted); font-size: 12px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: #dcebe5; color: #315f56; display: grid; place-items: center; font-weight: 700; }
+.view { display: none; }
+.view.active { display: block; }
+.intro { margin-bottom: 16px; }
+.intro h2 { font-size: 20px; margin: 0 0 4px; }
+.intro p { color: var(--muted); margin: 0; max-width: 700px; }
+.hero { background: #e9f2ef; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+.hero:after { display: none; }
+.hero-copy { position: relative; z-index: 1; }
+.hero .eyebrow { color: var(--teal); }
+.hero h2 { font-size: 22px; margin: 6px 0; }
+.hero p { color: #52635f; max-width: 540px; margin: 0; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; min-width: 150px; }
+.btn { border: 1px solid var(--line); border-radius: 5px; padding: 9px 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: white; }
+.btn.white, .btn.ghost, .btn.outline { background: white; color: var(--teal); }
+.btn.small { padding: 7px 10px; font-size: 12px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.grid { display: grid; gap: 12px; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 15px; }
+.metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 600; }
+.metric-icon { width: 27px; height: 27px; border-radius: 5px; background: var(--mint); display: grid; place-items: center; color: var(--teal); font-size: 14px; }
+.metric-value { font-size: 23px; font-weight: 700; margin: 8px 0 0; }
+.metric-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.two-col { grid-template-columns: minmax(0, 1.3fr) minmax(260px, .8fr); }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 11px; }
+.card-head h3 { margin: 0; font-size: 15px; }
+.muted, .small-text { color: var(--muted); }
+.small-text { font-size: 12px; }
+.chart-wrap { height: 185px; position: relative; }
+.chart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+.empty-chart { height: 180px; border: 1px dashed #cbd7d2; background: #fafcfb; border-radius: 5px; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 18px; font-size: 13px; }
+.status-empty { display: flex; align-items: flex-start; gap: 10px; background: #f7faf8; border: 1px solid var(--line); border-radius: 5px; padding: 13px; }
+.status-dot { width: 9px; height: 9px; border-radius: 50%; background: #9badab; margin-top: 5px; flex-shrink: 0; }
+.status-empty strong { display: block; margin-bottom: 3px; }
+.notice { border-radius: 5px; padding: 12px 13px; font-size: 13px; margin: 11px 0; border: 1px solid transparent; }
+.notice strong { display: block; margin-bottom: 3px; }
+.notice.green { background: var(--green); color: var(--greenInk); border-color: #cfe4d5; }
+.notice.amber { background: var(--amber); color: var(--amberInk); border-color: #ead9ae; }
+.notice.red { background: var(--red); color: var(--redInk); border-color: #edc9c4; }
+.notice.blue { background: var(--blue); color: #315d7d; border-color: #d5e2ee; }
+.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field { display: grid; gap: 5px; }
+.field label { font-size: 12px; font-weight: 700; color: #40534f; }
+.field input, .field select { width: 100%; padding: 9px 10px; border: 1px solid #cfdad5; border-radius: 4px; background: white; color: var(--ink); outline: none; }
+.field input:focus, .field select:focus { border-color: var(--teal); }
+.unit { font-size: 11px; color: var(--muted); font-weight: 400; }
+.section-label { font-size: 13px; font-weight: 700; margin: 18px 0 9px; }
+.symptoms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.check { display: flex; align-items: flex-start; gap: 7px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; color: #425451; background: white; }
+.check input { margin-top: 2px; accent-color: var(--teal); }
+.actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 17px; }
+.help { font-size: 11px; color: var(--muted); margin-top: 5px; }
+.result-grid { grid-template-columns: 1fr 1fr; }
+.result-panel { padding: 16px; border-radius: 5px; border: 1px solid var(--line); background: white; }
+.result-panel h3 { margin: 0 0 9px; font-size: 15px; }
+.result-panel p { margin: 0; color: #536563; font-size: 13px; }
+.result-kicker { font-size: 10px; letter-spacing: .7px; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.result-status { font-size: 22px; font-weight: 700; margin: 5px 0; }
+.steps { display: grid; gap: 9px; }
+.step { display: flex; gap: 9px; align-items: flex-start; }
+.step-num { width: 23px; height: 23px; border-radius: 4px; background: #e8f1ed; color: #286b5e; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.step p { margin: 1px 0 0; font-size: 12px; color: #52635f; }
+.table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.table th, .table td { padding: 9px 7px; border-bottom: 1px solid var(--line); text-align: left; }
+.table th { color: var(--muted); font-weight: 700; }
+.tag { display: inline-block; border-radius: 4px; padding: 3px 7px; font-size: 10px; font-weight: 700; background: #eff4f2; color: #5d7370; }
+.footer-note { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 17px; padding: 11px 12px; background: #edf3f0; border: 1px solid var(--line); border-radius: 5px; }
+.hidden { display: none !important; }
+.toast { position: fixed; bottom: 16px; right: 16px; background: #344d48; color: white; padding: 10px 13px; border-radius: 5px; font-size: 13px; opacity: 0; transform: translateY(6px); transition: .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); }
+@media (max-width: 850px) {
+  .app { grid-template-columns: 1fr; }
+  aside { padding: 12px 14px; gap: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .brand { padding: 0; }
+  .nav-label, .side-note { display: none; }
+  .nav { display: flex; overflow-x: auto; margin-top: 3px; }
+  .nav button { white-space: nowrap; padding: 8px 10px; }
+  .nav button .ico { display: none; }
+  main { padding: 18px 14px 28px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .topbar { align-items: flex-start; }
+  .topbar h1 { font-size: 22px; }
+  .top-actions .pill { display: none; }
+  .hero { align-items: flex-start; flex-direction: column; padding: 16px; }
+  .hero-actions { flex-direction: row; min-width: 0; flex-wrap: wrap; }
+  .two-col, .result-grid, .form-grid { grid-template-columns: 1fr; }
+  .symptoms { grid-template-columns: 1fr; }
+  .metrics { gap: 8px; }
+  .card { padding: 12px; }
+  .metric-value { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">g</div><div><strong>GlucoGuide</strong><small>Diabetes check-in</small></div></div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-view="overview"><span class="ico">◫</span>Overview</button>
+        <button data-view="checkin"><span class="ico">＋</span>Daily check-in</button>
+        <button data-view="insights"><span class="ico">⌁</span>Insights</button>
+        <button data-view="how"><span class="ico">ⓘ</span>How it works</button>
+      </nav>
+    </div>
+    <div class="side-note"><strong>Built around simple steps</strong>Enter a few readings. Review clear explanations. Know when to contact a healthcare professional.</div>
+  </aside>
+  <main>
+    <header class="topbar"><div><div class="eyebrow">Your health, made clearer</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="pill">Prototype · No account</span><div class="avatar">G</div></div></header>
+
+    <section class="view active" id="overview">
+      <div class="hero"><div class="hero-copy"><div class="eyebrow">Input → Processing → Output</div><h2>A clearer picture, one check-in at a time.</h2><p>Record a few health measurements and symptoms. GlucoGuide organises the information, checks for selected warning signs and helps you understand what to discuss with your care team.</p></div><div class="hero-actions"><button class="btn white" onclick="showView('checkin')">＋ Start a check-in</button><button class="btn" style="background:rgba(255,255,255,.16);color:#fff" onclick="loadDemo()">Try demo data</button></div></div>
+      <div class="grid metrics">
+        <div class="card"><div class="metric-top">Latest glucose <span class="metric-icon">◉</span></div><div class="metric-value" id="mGlucose">—</div><div class="metric-sub" id="mGlucoseSub">No reading yet</div></div>
+        <div class="card"><div class="metric-top">Blood pressure <span class="metric-icon">⌁</span></div><div class="metric-value" id="mBP">—</div><div class="metric-sub">mmHg</div></div>
+        <div class="card"><div class="metric-top">Heart rate <span class="metric-icon">♡</span></div><div class="metric-value" id="mPulse">—</div><div class="metric-sub">beats per minute</div></div>
+        <div class="card"><div class="metric-top">Check-ins <span class="metric-icon">▤</span></div><div class="metric-value" id="mCount">0</div><div class="metric-sub">This session only</div></div>
+      </div>
+      <div class="grid two-col">
+        <div class="card"><div class="card-head"><h3>Glucose history</h3><span class="tag">Same-session entries</span></div><div id="overviewChart" class="empty-chart">Your glucose trend will appear after you record check-ins.<br/>Use “Try demo data” to preview the chart.</div></div>
+        <div class="card"><div class="card-head"><h3>Latest result</h3><span class="tag">Output</span></div><div id="latestStatus" class="status-empty"><span class="status-dot"></span><div><strong>No check-in yet</strong><span class="small-text">Your result will appear here after you submit your first entry.</span></div></div><div class="actions"><button class="btn primary small" onclick="showView('insights')">View insights</button></div></div>
+      </div>
+      <div class="footer-note"><strong>Prototype privacy:</strong> entries stay in this open browser page only. They are not uploaded, sent to a server or saved after the page is refreshed. Do not enter real patient information into this demonstration.</div>
+    </section>
+
+    <section class="view" id="checkin">
+      <div class="intro"><h2>Your daily check-in</h2><p>Enter the measurements you have. Glucose and its timing are required; the other fields are optional. If you're experiencing an emergency symptom, seek help rather than completing this form.</p></div>
+      <form id="checkinForm" class="card" novalidate>
+        <div class="card-head"><h3>1. Blood glucose</h3><span class="tag">Required</span></div>
+        <div class="grid form-grid">
+          <div class="field"><label for="glucose">Glucose reading <span class="unit">· mg/dL</span></label><input id="glucose" type="number" min="1" max="1000" step="1" placeholder="e.g. 125" required /></div>
+          <div class="field"><label for="glucoseTiming">When was it measured?</label><select id="glucoseTiming" required><option value="">Choose timing</option><option>Fasting</option><option>Before meal</option><option>After meal</option><option>Random</option><option>CGM reading</option></select></div>
+        </div>
+        <div class="section-label">2. Other measurements <span class="unit">· optional</span></div>
+        <div class="grid form-grid">
+          <div class="field"><label for="systolic">Blood pressure — systolic <span class="unit">· mmHg</span></label><input id="systolic" type="number" min="40" max="300" placeholder="e.g. 120" /></div>
+          <div class="field"><label for="diastolic">Blood pressure — diastolic <span class="unit">· mmHg</span></label><input id="diastolic" type="number" min="20" max="200" placeholder="e.g. 80" /></div>
+          <div class="field"><label for="pulse">Heart rate <span class="unit">· beats/min</span></label><input id="pulse" type="number" min="20" max="250" placeholder="e.g. 75" /></div>
+          <div class="field"><label for="weight">Weight <span class="unit">· kg</span></label><input id="weight" type="number" min="1" max="500" step="0.1" placeholder="e.g. 68" /></div>
+        </div>
+        <div class="section-label">3. Are you experiencing any of these symptoms?</div>
+        <p class="small-text" style="margin-top:-5px">Select any that apply. The app treats certain symptoms as urgent regardless of the numbers entered.</p>
+        <div class="symptoms" id="symptoms">
+          <label class="check"><input type="checkbox" value="Chest pain or pressure" data-severity="emergency">Chest pain or pressure</label>
+          <label class="check"><input type="checkbox" value="Severe difficulty breathing" data-severity="emergency">Severe difficulty breathing</label>
+          <label class="check"><input type="checkbox" value="Fainting or loss of consciousness" data-severity="emergency">Fainting or loss of consciousness</label>
+          <label class="check"><input type="checkbox" value="Unable to swallow safely or needs another person to treat a low" data-severity="emergency">Unable to swallow safely / needs help with a low</label>
+          <label class="check"><input type="checkbox" value="New confusion or seizure" data-severity="emergency">New confusion or seizure</label>
+          <label class="check"><input type="checkbox" value="Trouble speaking or sudden one-sided weakness" data-severity="emergency">Trouble speaking or sudden one-sided weakness</label>
+          <label class="check"><input type="checkbox" value="Sudden vision changes" data-severity="emergency">Sudden vision changes</label>
+          <label class="check"><input type="checkbox" value="Vomiting with abdominal pain or heavy breathing" data-severity="emergency">Vomiting with abdominal pain or heavy breathing</label>
+          <label class="check"><input type="checkbox" value="Unusual thirst or frequent urination" data-severity="review">Unusual thirst or frequent urination</label>
+          <label class="check"><input type="checkbox" value="Unusual fatigue or blurred vision" data-severity="review">Unusual fatigue or blurred vision</label>
+          <label class="check"><input type="checkbox" value="Nausea or vomiting" data-severity="review">Nausea or vomiting</label>
+          <label class="check"><input type="checkbox" value="New foot wound, redness or swelling" data-severity="review">New foot wound, redness or swelling</label>
+        </div>
+        <div class="actions"><button class="btn primary" type="submit">Process my check-in →</button><button class="btn ghost" type="button" onclick="resetForm()">Clear form</button></div>
+        <div class="help">Your entries are used only to demonstrate the IPO workflow in this browser session. This is not a clinical device.</div>
+      </form>
+    </section>
+
+    <section class="view" id="insights">
+      <div class="intro"><h2>Your insights</h2><p>The output combines the latest submitted values, selected symptom flags and comparisons with earlier entries from this session.</p></div>
+      <div id="insightEmpty" class="card"><div class="status-empty"><span class="status-dot"></span><div><strong>No information to analyse yet</strong><span class="small-text">Complete a daily check-in or load demo data to see the output.</span></div></div><div class="actions"><button class="btn primary small" onclick="showView('checkin')">Go to check-in</button><button class="btn ghost small" onclick="loadDemo()">Try demo data</button></div></div>
+      <div id="insightContent" class="hidden">
+        <div id="resultBanner" class="notice blue"></div>
+        <div class="grid result-grid">
+          <div class="result-panel"><div class="result-kicker">Current assessment</div><div class="result-status" id="resultTitle">Recorded</div><p id="resultText"></p></div>
+          <div class="result-panel"><div class="result-kicker">Recommended next step</div><h3 id="nextTitle" style="margin-top:7px">Keep monitoring</h3><p id="nextText"></p></div>
+        </div>
+        <div class="grid two-col" style="margin-top:15px">
+          <div class="card"><div class="card-head"><h3>What the system checked</h3><span class="tag">Processing</span></div><div class="steps" id="processingSteps"></div></div>
+          <div class="card"><div class="card-head"><h3>Trend snapshot</h3><span class="tag">Not a diagnosis</span></div><div id="trendText" class="small-text">More readings are needed to compare trends.</div><div id="insightChart" class="empty-chart" style="margin-top:12px">No chart yet.</div></div>
+        </div>
+        <div class="card" style="margin-top:15px"><div class="card-head"><h3>Recent check-ins</h3><button class="btn ghost small" onclick="clearEntries()">Clear session data</button></div><div style="overflow:auto"><table class="table"><thead><tr><th>Date / time</th><th>Glucose</th><th>BP</th><th>Symptoms</th><th>Result</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+      </div>
+      <div class="footer-note">A reassuring result does not prove that someone is safe or that diabetes is controlled. One reading is only a snapshot. Follow the care plan set by the person's healthcare professional.</div>
+    </section>
+
+    <section class="view" id="how">
+      <div class="intro"><h2>How GlucoGuide works</h2><p>The app follows a simple Input → Processing → Output sequence. The prototype uses transparent example rules, not AI diagnosis.</p></div>
+      <div class="grid result-grid">
+        <div class="result-panel"><div class="result-kicker">01 · Input</div><h3>Capture a few values</h3><p>Glucose and timing are required. Blood pressure, heart rate, weight and symptoms are optional. The patient does not need to upload a full medical file every day.</p></div>
+        <div class="result-panel"><div class="result-kicker">02 · Processing</div><h3>Validate and review</h3><p>The system checks whether fields are complete, looks for selected urgent symptoms, applies a small set of clearly stated safety checks and compares readings over time.</p></div>
+        <div class="result-panel"><div class="result-kicker">03 · Output</div><h3>Explain the next step</h3><p>The user sees a plain-language status, what triggered it, whether a clinician should be contacted and whether the app has enough data to show a trend.</p></div>
+        <div class="result-panel"><div class="result-kicker">Safety design</div><h3>Symptoms outrank scores</h3><p>Emergency symptoms trigger urgent guidance even if the numbers look ordinary. The app never tells a user to change medication or delay emergency care.</p></div>
+      </div>
+      <div class="card" style="margin-top:15px"><h3 style="margin:0 0 10px">Rules demonstrated in this prototype</h3><ul class="small-text" style="padding-left:19px;line-height:1.8;margin:0"><li>Glucose below 70 mg/dL is flagged as a low reading that needs the person's established low-glucose plan; below 54 mg/dL is a more serious low and prompts immediate action under that plan.</li><li>Very high blood pressure (systolic above 180 and/or diastolic above 120 mmHg) prompts a repeat measurement after at least one minute and immediate contact with a healthcare professional if it remains high. With concerning symptoms, seek emergency help.</li><li>Vomiting with abdominal pain or heavy/rapid breathing, confusion, fainting, chest pain, severe breathing difficulty or stroke-like symptoms trigger emergency guidance.</li><li>High glucose is not labelled “dangerous” from one universal number. Personal targets, diabetes type, illness, medication and ketone guidance differ; the app should use a clinician-approved individual plan.</li><li>Heart rate and weight are collected as extra context, but are not independently diagnosed by this prototype.</li></ul></div>
+      <div class="footer-note"><strong>Before real-world use:</strong> have an endocrinologist/diabetes care team validate every clinical rule, emergency pathway, wording and target. Complete a privacy and security review, add authenticated encrypted storage and test with diverse patient scenarios. This standalone demo has no backend, no account system and no clinical validation.</div>
+    </section>
+    <div class="footer-note" style="margin-top:22px"><strong>Medical safety:</strong> This prototype is for design demonstration only, not medical advice, diagnosis, monitoring or emergency triage. If someone has severe or worrying symptoms, contact local emergency services or seek urgent in-person care. Do not wait for an app result.</div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const entries=[]; let latest=null; let demoMode=false;
+const $=id=>document.getElementById(id);
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('pageTitle').textContent=({overview:'Overview',checkin:'Daily check-in',insights:'Your insights',how:'How it works'})[name];window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function num(id){const s=$(id).value.trim();return s===''?null:Number(s)}
+function selectedSymptoms(){return [...document.querySelectorAll('#symptoms input:checked')].filter(x=>x.value!=='None of these').map(x=>x.value)}
+function validate(v){if(!Number.isFinite(v.glucose)||v.glucose<=0||v.glucose>1000)return 'Enter a valid glucose value in mg/dL.';if(!v.timing)return 'Choose when the glucose reading was taken.';if((v.systolic===null)!==(v.diastolic===null))return 'Enter both blood pressure numbers, or leave both blank.';if(v.systolic!==null&&(v.systolic<40||v.systolic>300||v.diastolic<20||v.diastolic>200))return 'Check the blood pressure values and units.';if(v.pulse!==null&&(v.pulse<20||v.pulse>250))return 'Check the heart-rate value.';if(v.weight!==null&&(v.weight<=0||v.weight>500))return 'Check the weight value.';return null}
+function assess(v){
+  const emergencySymptoms=['Chest pain or pressure','Severe difficulty breathing','Fainting or loss of consciousness','Unable to swallow safely or needs another person to treat a low','New confusion or seizure','Trouble speaking or sudden one-sided weakness','Sudden vision changes','Vomiting with abdominal pain or heavy breathing'];
+  const urgent=v.symptoms.some(s=>emergencySymptoms.includes(s));
+  let level='info',title='Check-in recorded',text='No emergency flag was triggered by the information entered. This is not proof that everything is okay, and it is not a diagnosis.',nextTitle='Keep following your care plan',nextText='Continue the monitoring schedule agreed with your healthcare professional. Compare readings taken at similar times and conditions.';
+  let steps=[['Input validation','The required glucose value and measurement timing were checked.'],['Symptom review',v.symptoms.length?`Selected symptoms: ${v.symptoms.join('; ')}.`:'No symptoms were selected.'],['Trend analysis','Previous entries from this browser session were checked, where available.']];
+  if(urgent){level='red';title='Seek emergency medical help';text='One or more symptoms selected can indicate a medical emergency. Do not wait for another reading or an app response. Contact local emergency services or go to the nearest emergency department now.';nextTitle='Get urgent help now';nextText='Ask someone nearby to assist. Do not drive yourself if you feel faint, confused or seriously unwell.';steps.unshift(['Emergency symptom rule','An emergency symptom was selected. This takes priority over numerical readings.']);}
+  else if(v.glucose<54){level='red';title='Very low glucose reading';text='This reading is below 54 mg/dL. Follow the person’s clinician-provided low-glucose / hypoglycaemia plan immediately. If the person is confused, having a seizure, unconscious or unable to swallow safely, someone should seek emergency help and must not give food or drink by mouth.';nextTitle='Follow the written low-glucose plan now';nextText='Do not change medication doses based on this app. Recurrent very low readings need prompt review by the diabetes care team.';steps.unshift(['Low-glucose safety check','A value below 54 mg/dL was entered; this is a clinically significant low reading.']);}
+  else if(v.glucose<70){level='amber';title='Low glucose reading';text='This reading is below 70 mg/dL. Follow the person’s established hypoglycaemia plan and recheck as that plan instructs. If readings repeat, contact the diabetes care team for a review.';nextTitle='Use the personal low-glucose plan';nextText='Do not rely on generic app advice for treatment amounts or medication changes.';steps.unshift(['Low-glucose safety check','A value below 70 mg/dL was entered and needs action under the patient’s established plan.']);}
+  else if(v.systolic!==null&&(v.systolic>180||v.diastolic>120)){level='amber';title='Very high blood pressure reading';text='This reading is in a very high range. Sit quietly and repeat the measurement after at least one minute. If it remains this high, contact a healthcare professional immediately. If chest pain, shortness of breath, weakness, numbness, vision changes or difficulty speaking occur, seek emergency help.';nextTitle='Repeat once, then contact a clinician';nextText='Do not wait for the app to assess a second reading. Emergency symptoms mean emergency help now.';steps.unshift(['Blood-pressure safety check','A systolic value above 180 and/or diastolic value above 120 mmHg was entered.']);}
+  else if(v.symptoms.length){level='amber';title='Symptoms need a clinician’s review';text='You selected one or more symptoms. The app cannot determine their cause. Contact the person’s healthcare professional promptly, especially if symptoms are new, persistent or worsening. Seek urgent care if they become severe.';nextTitle='Contact the care team';nextText='Describe when the symptoms started and share the readings recorded here.';}
+  steps.push(['Glucose context','The value is shown without a universal high/normal label because targets vary by timing, age, treatment and the individual care plan.']);
+  if(v.systolic!==null)steps.push(['Blood pressure','The reading is displayed; the person’s own target and clinical context are needed for routine interpretation.']);
+  return {level,title,text,nextTitle,nextText,steps,emergency:urgent};
+}
+function recordEntry(v,opts={}){const err=validate(v);if(err){toast(err);return false}const result=assess(v);const entry={...v,result,created:new Date(),demo:!!opts.demo};entries.push(entry);latest=entry;render();return true}
+$('checkinForm').addEventListener('submit',e=>{e.preventDefault();const v={glucose:num('glucose'),timing:$('glucoseTiming').value,systolic:num('systolic'),diastolic:num('diastolic'),pulse:num('pulse'),weight:num('weight'),symptoms:selectedSymptoms()};if(recordEntry(v)){showView('insights');toast('Check-in processed in this browser session.')}});
+function resetForm(){$('checkinForm').reset();toast('Form cleared.')}
+function loadDemo(){entries.length=0;const now=Date.now();const vals=[158,151,149,143,138,134,130];vals.forEach((g,i)=>{const result=assess({glucose:g,timing:'Fasting',systolic:126,diastolic:82,pulse:76,weight:68,symptoms:[]});entries.push({glucose:g,timing:'Fasting',systolic:126,diastolic:82,pulse:76,weight:68,symptoms:[],result,created:new Date(now-(6-i)*86400000),demo:true})});latest=entries[entries.length-1];render();showView('insights');toast('Demo readings loaded. These are fictional values.')}
+function clearEntries(){if(!entries.length)return;entries.length=0;latest=null;render();toast('Session readings cleared.')}
+function fmt(n,d=0){return n===null||n===undefined?'—':Number(n).toFixed(d)}
+function chartSvg(items){if(!items.length)return '<div class="empty-chart">No glucose readings yet.</div>';const w=560,h=185,p=30,vals=items.map(x=>x.glucose),min=Math.min(...vals,60),max=Math.max(...vals,180),span=Math.max(20,max-min),x=i=>p+i*(w-2*p)/Math.max(1,items.length-1),y=v=>h-p-(v-min)*(h-2*p)/span;let points=items.map((v,i)=>`${x(i)},${y(v.glucose)}`).join(' ');let dots=items.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v.glucose)}" r="4" fill="#087f78"/><text x="${x(i)}" y="${h-7}" text-anchor="middle" font-size="10" fill="#748986">${i+1}</text>`).join('');let grids=[0,.5,1].map(t=>{let yy=p+t*(h-2*p);let val=(max-t*span).toFixed(0);return `<line x1="${p}" y1="${yy}" x2="${w-p}" y2="${yy}" stroke="#e7efec" stroke-dasharray="3 4"/><text x="2" y="${yy+4}" font-size="10" fill="#81928e">${val}</text>`}).join('');return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Glucose readings trend chart">${grids}<polyline points="${points}" fill="none" stroke="#0b9486" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`}
+function trendSummary(){const same=entries.filter(e=>e.timing===latest.timing);if(same.length<6)return 'Add at least six readings with the same timing to compare recent values with earlier values. A downward value is not automatically better; compare it with the patient’s individual target and watch for lows.';const prev=same.slice(-6,-3),recent=same.slice(-3);if(prev.length<3)return 'More readings are needed for a useful comparison.';const avg=a=>a.reduce((s,x)=>s+x.glucose,0)/a.length;const a=avg(prev),b=avg(recent),delta=b-a;let direction=Math.abs(delta)<3?'similar':delta<0?'lower':'higher';return `For ${latest.timing.toLowerCase()} readings, the latest 3 average ${fmt(b,0)} mg/dL versus ${fmt(a,0)} mg/dL for the previous 3 (${direction} by ${fmt(Math.abs(delta),0)} mg/dL). This is a descriptive comparison, not a judgement of control; compare with the clinician-set target.`}
+function render(){const e=latest;$('mCount').textContent=entries.length;$('mGlucose').textContent=e?fmt(e.glucose)+' mg/dL':'—';$('mGlucoseSub').textContent=e?e.timing+' · latest entry':'No reading yet';$('mBP').textContent=e&&e.systolic!==null?`${e.systolic}/${e.diastolic}`:'—';$('mPulse').textContent=e&&e.pulse!==null?fmt(e.pulse):'—';const chart=latest?entries.filter(x=>x.timing===latest.timing).slice(-7):[];$('overviewChart').className=chart.length?'chart-wrap':'empty-chart';$('overviewChart').innerHTML=chart.length?chartSvg(chart):'Your glucose trend will appear after you record check-ins.<br/>Use “Try demo data” to preview the chart.';
+ if(!e){$('latestStatus').innerHTML='<span class="status-dot"></span><div><strong>No check-in yet</strong><span class="small-text">Your result will appear here after you submit your first entry.</span></div>';$('insightEmpty').classList.remove('hidden');$('insightContent').classList.add('hidden');return}
+ const r=e.result;const cls=r.level==='red'?'red':r.level==='amber'?'amber':'green';$('latestStatus').innerHTML=`<span class="status-dot" style="background:${r.level==='red'?'#c6483f':r.level==='amber'?'#d39a25':'#23965d'}"></span><div><strong>${r.title}</strong><span class="small-text">${r.text}</span></div>`;
+ $('insightEmpty').classList.add('hidden');$('insightContent').classList.remove('hidden');$('resultBanner').className='notice '+cls;$('resultBanner').innerHTML=`<strong>${r.emergency?'Emergency guidance':r.level==='red'?'Immediate action needed':r.level==='amber'?'Attention needed':'Check-in processed'}</strong>${r.text}`;$('resultTitle').textContent=r.title;$('resultText').textContent=`Glucose: ${fmt(e.glucose)} mg/dL (${e.timing}). Blood pressure: ${e.systolic===null?'not entered':e.systolic+'/'+e.diastolic+' mmHg'}.`;$('nextTitle').textContent=r.nextTitle;$('nextText').textContent=r.nextText;
+ $('processingSteps').innerHTML=r.steps.map((s,i)=>`<div class="step"><span class="step-num">${i+1}</span><p><strong>${s[0]}</strong><br>${s[1]}</p></div>`).join('');$('trendText').textContent=trendSummary();$('insightChart').className=chart.length?'chart-wrap':'empty-chart';$('insightChart').innerHTML=chart.length?chartSvg(chart):'No chart yet.';
+ $('historyRows').innerHTML=entries.slice().reverse().slice(0,10).map(x=>`<tr><td>${x.created.toLocaleString()}</td><td>${fmt(x.glucose)} <span class="muted">${x.timing}</span></td><td>${x.systolic===null?'—':x.systolic+'/'+x.diastolic}</td><td>${x.symptoms.length?x.symptoms.join(', '):'None selected'}</td><td><span class="tag">${x.result.level==='red'?'Urgent':x.result.level==='amber'?'Review':'Recorded'}</span></td></tr>`).join('');}
+render();
+</script>
+</body>
+</html>
